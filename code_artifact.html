@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>小半天 · 竹韻永續之旅 | 碳足跡計算</title>
+
+ <!-- Google Fonts -->
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+
+ <!-- Chart.js -->
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <!-- Canvas Confetti -->
+ <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+ <style>
+ /* =========================================
+ 小半天 竹韻碳足跡 v2 — 真實景點版
+ Redesign by 硯 🔶
+ ========================================= */
+
+ :root {
+ --primary: #8D6E63;
+ --primary-dark: #5D4037;
+ --primary-light: #EFEBE9;
+ --primary-pale: #FBE9E7;
+
+ --earth: #6D4C41;
+ --terracotta: #BF6F5A;
+ --terracotta-light: #FFCCBC;
+ --warm-gold: #C69500;
+ --warm-gold-light: #FFF8E1;
+ --earth-light: #BCAAA4;
+ --earth-pale: #EFEBE9;
+
+ --rice-gold: #D4A017;
+ --rice-light: #FFF8E1;
+
+ --cream: #FFF8F0;
+ --cream-dark: #F5EDE0;
+
+ --text-dark: #3E2723;
+ --text-body: #5D4037;
+ --text-light: #8D6E63;
+
+ --shadow-sm: 0 2px 8px rgba(62, 39, 35, 0.08);
+ --shadow-md: 0 8px 30px rgba(62, 39, 35, 0.1);
+ --shadow-lg: 0 20px 60px rgba(62, 39, 35, 0.15);
+
+ --radius: 12px;
+ --radius-lg: 20px;
+
+ --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+ }
+
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+
+ body {
+ font-family: 'Noto Sans TC', sans-serif;
+ background: var(--cream);
+ color: var(--text-body);
+ line-height: 1.7;
+ overflow-x: hidden;
+ min-height: 100vh;
+ }
+
+ /* ============================
+ HERO — 竹林山巒 真實照片
+ ============================ */
+ .hero {
+ position: relative;
+ min-height: 75vh;
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ align-items: center;
+ text-align: center;
+ padding: 6rem 2rem 8rem;
+ overflow: hidden;
+ background: var(--primary-dark);
+ }
+
+ .hero-bg {
+ position: absolute;
+ inset: 0;
+ background:
+ url('https://files.catbox.moe/21fo2j.jpg') center center / cover no-repeat;
+ filter: brightness(0.55) saturate(1.1);
+ transition: filter 1.5s ease;
+ }
+
+ .hero-bg::after {
+ content: '';
+ position: absolute;
+ inset: 0;
+ background: linear-gradient(
+ 180deg,
+ rgba(93, 64, 55, 0.35) 0%,
+ rgba(93, 64, 55, 0.15) 40%,
+ rgba(93, 64, 55, 0.4) 70%,
+ rgba(93, 64, 55, 0.85) 100%
+ );
+ }
+
+ .hero.loaded .hero-bg { filter: brightness(0.5) saturate(1.15) scale(1.05); }
+
+ .hero-content {
+ position: relative;
+ z-index: 3;
+ max-width: 800px;
+ animation: heroReveal 1.2s ease forwards;
+ }
+
+ @keyframes heroReveal {
+ from { opacity: 0; transform: translateY(30px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+
+ .hero-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ background: rgba(255,255,255,0.12);
+ backdrop-filter: blur(12px);
+ -webkit-backdrop-filter: blur(12px);
+ border: 1px solid rgba(255,255,255,0.2);
+ padding: 0.6rem 1.6rem;
+ border-radius: 100px;
+ font-size: 0.85rem;
+ color: rgba(255,255,255,0.9);
+ font-weight: 500;
+ letter-spacing: 2px;
+ margin-bottom: 2rem;
+ }
+
+ .hero h1 {
+ font-family: 'Zen Old Mincho', 'Noto Sans TC', serif;
+ font-size: clamp(2.2rem, 5vw, 4rem);
+ font-weight: 700;
+ color: #fff;
+ line-height: 1.25;
+ margin-bottom: 1.2rem;
+ letter-spacing: 3px;
+ text-shadow: 0 4px 40px rgba(0,0,0,0.4);
+ }
+
+ .hero p {
+ font-size: clamp(1rem, 1.8vw, 1.2rem);
+ color: rgba(255,255,255,0.8);
+ font-weight: 300;
+ margin-bottom: 2.5rem;
+ text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+ max-width: 600px;
+ margin-left: auto;
+ margin-right: auto;
+ line-height: 1.8;
+ }
+
+ .hero-scroll {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ color: var(--warm-gold);
+ font-size: 0.9rem;
+ font-weight: 500;
+ cursor: pointer;
+ transition: var(--transition);
+ text-decoration: none;
+ border: 1px solid rgba(212, 160, 23, 0.3);
+ padding: 0.6rem 1.4rem;
+ border-radius: 100px;
+ background: rgba(212, 160, 23, 0.08);
+ }
+
+ .hero-scroll:hover {
+ background: rgba(212, 160, 23, 0.18);
+ border-color: rgba(212, 160, 23, 0.5);
+ }
+
+ /* 竹葉裝飾 overlay */
+ .hero-leaves {
+ position: absolute;
+ inset: 0;
+ pointer-events: none;
+ z-index: 2;
+ overflow: hidden;
+ }
+
+ .hero-leaves span {
+ position: absolute;
+ display: block;
+ width: 20px;
+ height: 20px;
+ background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23ffffff" opacity="0.08" d="M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10s10-4.5,10-10S17.5,2,12,2z M12,20c-4.4,0-8-3.6-8-8s3.6-8,8-8s8,3.6,8,8S16.4,20,12,20z"/></svg>') center/contain no-repeat;
+ animation: leafFall linear infinite;
+ }
+
+ .hero-leaves span:nth-child(1) { left: 5%; width: 14px; height: 28px; animation-duration: 12s; animation-delay: 0s; opacity: 0.06; }
+ .hero-leaves span:nth-child(2) { left: 15%; width: 10px; height: 20px; animation-duration: 15s; animation-delay: 2s; opacity: 0.04; }
+ .hero-leaves span:nth-child(3) { left: 30%; width: 18px; height: 36px; animation-duration: 10s; animation-delay: 4s; opacity: 0.05; }
+ .hero-leaves span:nth-child(4) { left: 50%; width: 12px; height: 24px; animation-duration: 14s; animation-delay: 1s; opacity: 0.04; }
+ .hero-leaves span:nth-child(5) { left: 65%; width: 16px; height: 32px; animation-duration: 11s; animation-delay: 3s; opacity: 0.05; }
+ .hero-leaves span:nth-child(6) { left: 80%; width: 11px; height: 22px; animation-duration: 13s; animation-delay: 5s; opacity: 0.04; }
+ .hero-leaves span:nth-child(7) { left: 90%; width: 15px; height: 30px; animation-duration: 16s; animation-delay: 2.5s; opacity: 0.03; }
+
+ @keyframes leafFall {
+ 0% { transform: translateY(-10vh) rotate(0deg); opacity: var(--op, 0.05); }
+ 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+ }
+
+ /* 山巒剪影 */
+ .hero-mountains {
+ position: absolute;
+ bottom: 0;
+ left: 0;
+ width: 100%;
+ height: 120px;
+ z-index: 3;
+ }
+
+ /* ============================
+ MAIN LAYOUT
+ ============================ */
+ .container {
+ max-width: 1000px;
+ margin: -3rem auto 3rem;
+ padding: 0 1.5rem;
+ position: relative;
+ z-index: 10;
+ }
+
+ /* ============================
+ CARDS
+ ============================ */
+ .card {
+ background-color: #ffffff;
+ /* 注入手繪風格 SVG 背景 (葉片、波浪、星星、小螺旋) */
+ background-image: url("data:image/svg+xml,%3Csvg width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='rgba(141,110,99, 0.07)' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M 30 30 C 40 20, 50 40, 30 30 Z' fill='rgba(141,110,99, 0.03)' /%3E%3Ccircle cx='120' cy='40' r='1.5' fill='rgba(141,110,99, 0.08)' stroke='none'/%3E%3Ccircle cx='125' cy='35' r='1' fill='rgba(141,110,99, 0.08)' stroke='none'/%3E%3Ccircle cx='115' cy='38' r='1' fill='rgba(141,110,99, 0.08)' stroke='none'/%3E%3Cpath d='M 20 120 Q 25 110, 30 120 T 40 120' /%3E%3Cpath d='M 90 100 L 96 100 M 93 97 L 93 103' /%3E%3Cpath d='M 100 130 C 95 130, 95 125, 100 125 C 105 125, 105 132, 100 132 C 92 132, 92 122, 100 122' /%3E%3C/g%3E%3C/svg%3E");
+ background-size: 150px 150px;
+ border-radius: var(--radius-lg);
+ padding: 2.5rem;
+ margin-bottom: 2rem;
+ box-shadow: var(--shadow-md);
+ border: 1px solid rgba(109, 76, 65, 0.06);
+ position: relative;
+ overflow: hidden;
+ }
+
+ .card-accent {
+ position: absolute;
+ top: 0; left: 0;
+ width: 100%;
+ height: 5px;
+ background: linear-gradient(90deg, var(--primary), var(--warm-gold));
+ }
+
+ /* ============================
+ SECTION HEADERS
+ ============================ */
+ .section-header {
+ display: flex;
+ align-items: center;
+ gap: 1rem;
+ margin-bottom: 2rem;
+ padding-bottom: 1rem;
+ border-bottom: 2px dashed var(--cream-dark);
+ }
+
+ .step-num {
+ flex-shrink: 0;
+ width: 42px;
+ height: 42px;
+ border-radius: 12px;
+ background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+ color: #fff;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-weight: 700;
+ font-size: 1rem;
+ box-shadow: 0 4px 12px rgba(93, 64, 55, 0.3);
+ }
+
+ .section-header h2 {
+ font-size: 1.3rem;
+ font-weight: 700;
+ color: var(--text-dark);
+ line-height: 1.3;
+ }
+
+ .section-header .sub {
+ font-size: 0.85rem;
+ color: var(--text-light);
+ font-weight: 400;
+ }
+
+ /* ============================
+ ROUTE CARDS — 附真實照片
+ ============================ */
+ .route-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 1rem;
+ align-items: stretch;
+ }
+
+ @media (max-width: 768px) {
+ .route-grid { grid-template-columns: 1fr; }
+ }
+ @media (max-width: 640px) {
+ .pill-btn { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+ .route-img-wrap { height: 110px; }
+ }
+
+ .route-item {
+ position: relative;
+ }
+
+ .route-item input { display: none; }
+
+ .route-label {
+ display: flex;
+ flex-direction: column;
+ border-radius: var(--radius);
+ overflow: hidden;
+ cursor: pointer;
+ transition: var(--transition);
+ border: 3px solid transparent;
+ background: #fff;
+ box-shadow: var(--shadow-sm);
+ height: 100%;
+ }
+
+ .route-item input:checked + .route-label {
+ border-color: var(--primary);
+ box-shadow: 0 8px 30px rgba(93, 64, 55, 0.2);
+ transform: translateY(-4px);
+ }
+
+ .route-img-wrap {
+ position: relative;
+ height: 140px;
+ overflow: hidden;
+ background: var(--cream-dark);
+ }
+
+ .route-img-wrap img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ transition: transform 0.6s ease;
+ }
+
+ .route-item input:checked + .route-label .route-img-wrap img {
+ transform: scale(1.08);
+ }
+
+ .route-img-overlay {
+ position: absolute;
+ inset: 0;
+ background: linear-gradient(0deg, rgba(62, 39, 35, 0.35) 0%, transparent 50%);
+ }
+
+ .route-img-badge {
+ position: absolute;
+ top: 10px; right: 10px;
+ background: rgba(255,255,255,0.9);
+ backdrop-filter: blur(4px);
+ padding: 3px 10px;
+ border-radius: 20px;
+ font-size: 0.7rem;
+ font-weight: 600;
+ color: var(--primary-dark);
+ }
+
+ .route-check {
+ position: absolute;
+ top: 10px; left: 10px;
+ width: 26px; height: 26px;
+ border-radius: 50%;
+ background: rgba(255,255,255,0.85);
+ border: 2px solid rgba(255,255,255,0.6);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 13px;
+ color: transparent;
+ transition: var(--transition);
+ font-weight: 700;
+ }
+
+ .route-item input:checked + .route-label .route-check {
+ background: var(--primary-dark);
+ border-color: var(--primary);
+ color: #fff;
+ }
+
+ .route-body {
+ padding: 1rem 1.2rem 1.2rem;
+ min-width: 0;
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ }
+
+ .route-name {
+ font-weight: 700;
+ color: var(--text-dark);
+ font-size: 1.05rem;
+ margin-bottom: 3px;
+ word-break: break-word;
+ }
+
+ .route-desc {
+ font-size: 0.8rem;
+ color: var(--text-light);
+ line-height: 1.4;
+ word-break: break-word;
+ }
+
+ .route-tag {
+ display: inline-block;
+ background: var(--primary-pale);
+ padding: 3px 12px;
+ border-radius: 20px;
+ font-size: 0.72rem;
+ color: var(--primary);
+ font-weight: 600;
+ margin-top: 6px;
+ }
+
+ /* ============================
+ FORM GRID
+ ============================ */
+ .form-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 1.2rem;
+ }
+
+ @media (max-width: 640px) {
+ .form-grid { grid-template-columns: 1fr; }
+ }
+
+ .field-label {
+ display: block;
+ font-weight: 600;
+ color: var(--text-dark);
+ font-size: 0.95rem;
+ margin-bottom: 0.6rem;
+ }
+
+ .field-input, .field-select {
+ width: 100%;
+ padding: 0.9rem 1.2rem;
+ border: 2px solid var(--earth-light);
+ border-radius: 12px;
+ font-size: 1rem;
+ background: #FAFAFA;
+ color: var(--text-dark);
+ transition: var(--transition);
+ font-family: inherit;
+ }
+
+ .field-input:focus, .field-select:focus {
+ border-color: var(--primary);
+ background: #fff;
+ outline: none;
+ box-shadow: 0 0 0 4px rgba(93, 64, 55, 0.1);
+ }
+
+ /* ============================
+ PILLS
+ ============================ */
+ .pill-group {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 0.5rem;
+ max-width: 100%;
+ overflow: hidden;
+ }
+
+ .pill-item { position: relative; }
+ .pill-item input { display: none; }
+
+ .pill-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 0.65rem 1.1rem;
+ border: 2px solid var(--earth-light);
+ border-radius: 100px;
+ background: #fff;
+ cursor: pointer;
+ transition: var(--transition);
+ font-weight: 500;
+ font-size: 0.88rem;
+ color: var(--text-light);
+ user-select: none;
+ white-space: normal;
+ word-break: break-word;
+ }
+
+ .pill-item input:checked + .pill-btn {
+ background: var(--primary-dark);
+ color: #fff !important;
+ border-color: var(--primary);
+ box-shadow: 0 4px 15px rgba(93, 64, 55, 0.25);
+ }
+
+ .pill-item input:checked + .pill-btn .info-icon {
+ background: var(--terracotta-light);
+ color: var(--primary-dark);
+ }
+
+ .pill-btn:hover:not(:has(input:checked)) {
+ border-color: var(--primary);
+ color: var(--primary);
+ }
+
+ .pill-rec {
+ display: inline-block;
+ background: linear-gradient(135deg, var(--warm-gold), #8D6E63);
+ color: #fff;
+ font-size: 0.62rem;
+ font-weight: 700;
+ padding: 1px 7px;
+ border-radius: 10px;
+ margin-left: 2px;
+ letter-spacing: 0.5px;
+ }
+
+ /* ============================
+ TOOLTIP
+ ============================ */
+ .info-wrap {
+ position: relative;
+ display: inline-flex;
+ align-items: center;
+ z-index: 50;
+ }
+
+ .info-icon {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 22px;
+ height: 22px;
+ border-radius: 50%;
+ background: var(--terracotta);
+ color: #fff;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ transition: var(--transition);
+ flex-shrink: 0;
+ box-shadow: 0 2px 6px rgba(191, 111, 90, 0.3);
+ }
+
+ .info-icon:hover {
+ background: var(--primary-dark);
+ color: #fff;
+ transform: scale(1.15);
+ box-shadow: 0 3px 10px rgba(93, 64, 55, 0.4);
+ }
+
+ .info-card {
+ visibility: hidden;
+ opacity: 0;
+ position: fixed;
+ width: 300px;
+ max-width: 90vw;
+ background: #fff;
+ border: 2px solid var(--terracotta);
+ border-radius: 14px;
+ padding: 1.2rem;
+ box-shadow: 0 20px 60px rgba(62, 39, 35, 0.25);
+ color: var(--text-body);
+ text-align: left;
+ font-size: 0.85rem;
+ line-height: 1.6;
+ transition: opacity 0.25s ease, visibility 0.25s ease;
+ pointer-events: none;
+ z-index: 9999;
+ }
+
+ .info-card::after {
+ content: '';
+ position: absolute;
+ top: 100%;
+ left: var(--arrow-left, 50%);
+ transform: translateX(-50%);
+ border: 7px solid transparent;
+ border-top-color: var(--terracotta);
+ }
+
+ .info-wrap:hover .info-card,
+ .info-wrap.active .info-card {
+ visibility: visible;
+ opacity: 1;
+ pointer-events: auto;
+ }
+
+ .info-title {
+ font-weight: 700;
+ color: var(--primary-dark);
+ margin-bottom: 0.5rem;
+ font-size: 0.9rem;
+ border-bottom: 1px dashed var(--cream-dark);
+ padding-bottom: 6px;
+ }
+
+ .info-label { font-weight: 600; color: var(--text-light); }
+ .info-hl { color: #C62828; font-weight: 700; }
+ .info-tip { color: var(--primary); font-weight: 600; }
+
+ /* ============================
+ SLIDER
+ ============================ */
+ .slider-box {
+ background: linear-gradient(135deg, var(--warm-gold-light), #FFFDE7);
+ border: 2px solid var(--terracotta);
+ border-radius: var(--radius);
+ padding: 1.5rem;
+ margin-top: 1rem;
+ }
+
+ .slider-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ margin-bottom: 0.8rem;
+ }
+
+ .slider-head label {
+ font-weight: 700;
+ color: var(--text-dark);
+ font-size: 0.95rem;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+
+ .waste-feedback {
+ font-weight: 700;
+ font-size: 0.85rem;
+ padding: 4px 14px;
+ border-radius: 20px;
+ background: #fff;
+ box-shadow: var(--shadow-sm);
+ }
+
+ input[type=range] {
+ -webkit-appearance: none;
+ width: 100%;
+ height: 10px;
+ border-radius: 10px;
+ background: linear-gradient(to right, var(--primary), var(--warm-gold), #D84315);
+ outline: none;
+ cursor: pointer;
+ }
+
+ input[type=range]::-webkit-slider-thumb {
+ -webkit-appearance: none;
+ width: 26px;
+ height: 26px;
+ border-radius: 50%;
+ background: #fff;
+ border: 3px solid var(--text-dark);
+ cursor: pointer;
+ box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+ transition: transform 0.2s;
+ }
+
+ input[type=range]::-webkit-slider-thumb:hover {
+ transform: scale(1.15);
+ }
+
+ .slider-labels {
+ display: flex;
+ justify-content: space-between;
+ margin-top: 8px;
+ font-size: 0.75rem;
+ color: var(--text-light);
+ font-weight: 600;
+ padding: 0 0;
+ }
+
+ /* ============================
+ TOGGLES
+ ============================ */
+ .toggle-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 0.8rem;
+ }
+
+ @media (max-width: 640px) {
+ .toggle-grid { grid-template-columns: 1fr; }
+ }
+
+ .toggle-item {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ padding: 0.8rem 1rem;
+ background: var(--primary-pale);
+ border-radius: 12px;
+ border: 2px solid transparent;
+ transition: var(--transition);
+ cursor: pointer;
+ word-break: break-word;
+ }
+
+ .toggle-item.active {
+ background: #fff;
+ border-color: var(--primary);
+ }
+
+ .toggle-item input {
+ width: 20px; height: 20px;
+ accent-color: var(--primary);
+ cursor: pointer;
+ flex-shrink: 0;
+ }
+
+ .toggle-item label {
+ cursor: pointer;
+ font-weight: 500;
+ font-size: 0.9rem;
+ color: var(--text-dark);
+ word-break: break-word;
+ line-height: 1.3;
+ }
+
+ /* ============================
+ SUBMIT BUTTON
+ ============================ */
+ .btn-primary {
+ width: 100%;
+ padding: 1.2rem;
+ background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+ color: #fff;
+ border: none;
+ border-radius: 60px;
+ font-size: 1.2rem;
+ font-weight: 700;
+ cursor: pointer;
+ transition: var(--transition);
+ box-shadow: 0 8px 24px rgba(93, 64, 55, 0.35);
+ margin-top: 1.5rem;
+ letter-spacing: 1px;
+ font-family: inherit;
+ }
+
+ .btn-primary:hover {
+ transform: translateY(-3px);
+ box-shadow: 0 12px 32px rgba(93, 64, 55, 0.45);
+ }
+
+ .btn-primary:active {
+ transform: translateY(0);
+ }
+
+ /* ============================
+ RESULTS
+ ============================ */
+ .badge-reveal {
+ text-align: center;
+ padding: 2.5rem 2rem;
+ border-radius: var(--radius-lg);
+ background: linear-gradient(135deg, var(--primary-pale), var(--warm-gold-light));
+ border: 2px solid var(--primary);
+ margin-bottom: 1.5rem;
+ }
+
+ .badge-icon { font-size: 5rem; display: block; margin-bottom: 0.5rem; }
+ .badge-title {
+ font-size: 1.6rem;
+ font-weight: 800;
+ color: var(--text-dark);
+ margin-bottom: 0.3rem;
+ word-break: break-word;
+ }
+ .badge-desc { color: var(--text-light); font-size: 0.95rem; }
+
+ .dashboard {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 1rem;
+ margin-bottom: 1.5rem;
+ }
+
+ @media (max-width: 640px) {
+ .dashboard { grid-template-columns: 1fr; }
+ }
+
+ .metric {
+ background: #fff;
+ padding: 1.5rem;
+ border-radius: var(--radius);
+ text-align: center;
+ box-shadow: var(--shadow-sm);
+ border: 1px solid var(--earth-light);
+ }
+
+ .metric.highlight {
+ border-color: var(--primary);
+ background: var(--primary-pale);
+ }
+
+ .metric-value {
+ font-size: 2rem;
+ font-weight: 800;
+ color: var(--text-dark);
+ line-height: 1.2;
+ word-break: break-word;
+ overflow-wrap: break-word;
+ }
+
+ .metric-value.green { color: var(--primary); }
+
+ .metric-label {
+ font-size: 0.8rem;
+ color: var(--text-light);
+ font-weight: 500;
+ margin-top: 4px;
+ letter-spacing: 0.5px;
+ }
+
+ .tree-box {
+ background: linear-gradient(135deg, var(--primary-pale), var(--earth-pale));
+ border-radius: var(--radius-lg);
+ padding: 2rem;
+ text-align: center;
+ margin-bottom: 1.5rem;
+ border: 1px solid var(--earth-light);
+ }
+
+ .tree-count {
+ font-size: 2.8rem;
+ font-weight: 800;
+ color: var(--primary);
+ }
+
+ .tree-sub {
+ font-size: 0.85rem;
+ color: var(--text-light);
+ letter-spacing: 1px;
+ text-transform: uppercase;
+ margin-bottom: 0.5rem;
+ }
+
+ .tree-grid {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 4px;
+ font-size: 1.4rem;
+ margin-top: 0.8rem;
+ }
+
+ .chart-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 1.5rem;
+ margin-top: 1.5rem;
+ }
+
+ @media (max-width: 640px) {
+ .chart-grid { grid-template-columns: 1fr; }
+ }
+
+ .chart-box {
+ background: #fff;
+ padding: 1.5rem;
+ border-radius: var(--radius);
+ box-shadow: var(--shadow-sm);
+ border: 1px solid var(--earth-light);
+ }
+
+ .chart-box h3 {
+ text-align: center;
+ font-size: 0.95rem;
+ color: var(--text-dark);
+ margin-bottom: 1rem;
+ }
+
+ .pledge-list {
+ display: flex;
+ flex-direction: column;
+ gap: 0.6rem;
+ }
+
+ .pledge-item {
+ display: flex;
+ align-items: center;
+ gap: 1rem;
+ padding: 0.9rem 1.2rem;
+ border: 2px solid var(--earth-light);
+ border-radius: 12px;
+ cursor: pointer;
+ transition: var(--transition);
+ background: #fff;
+ }
+
+ .pledge-item:hover {
+ border-color: var(--warm-gold);
+ background: var(--warm-gold-light);
+ }
+
+ .pledge-item.active {
+ background: var(--primary-pale);
+ border-color: var(--primary);
+ }
+
+ .pledge-check {
+ width: 26px; height: 26px;
+ border-radius: 50%;
+ border: 2px solid var(--earth-light);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 12px;
+ color: transparent;
+ transition: var(--transition);
+ flex-shrink: 0;
+ }
+
+ .pledge-item.active .pledge-check {
+ background: var(--primary-dark);
+ border-color: var(--primary);
+ color: #fff;
+ }
+
+ .pledge-text { flex: 1; font-weight: 500; font-size: 0.9rem; color: var(--text-dark); }
+ .pledge-impact { font-weight: 700; color: var(--primary); font-size: 0.85rem; white-space: nowrap; }
+
+ .extra-savings {
+ text-align: center;
+ margin-top: 1.2rem;
+ font-weight: 700;
+ color: var(--primary);
+ font-size: 1rem;
+ }
+
+ /* ============================
+ GALLERY — 景點照片牆
+ ============================ */
+ .gallery-section {
+ margin-bottom: 2rem;
+ }
+
+ .gallery-grid {
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ gap: 0.8rem;
+ }
+
+ @media (max-width: 640px) {
+ .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+ }
+
+ .gallery-item {
+ position: relative;
+ border-radius: var(--radius);
+ overflow: hidden;
+ aspect-ratio: 4/3;
+ cursor: pointer;
+ }
+
+ .gallery-item img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ transition: transform 0.5s ease;
+ }
+
+ .gallery-item:hover img {
+ transform: scale(1.08);
+ }
+
+ .gallery-item .caption {
+ position: absolute;
+ bottom: 0; left: 0; right: 0;
+ padding: 0.8rem 0.6rem 0.5rem;
+ background: linear-gradient(0deg, rgba(0,0,0,0.6) 0%, transparent 100%);
+ color: #fff;
+ font-size: 0.7rem;
+ font-weight: 500;
+ line-height: 1.3;
+ word-break: break-word;
+ overflow-wrap: break-word;
+ }
+
+ /* ============================
+ FOOTER
+ ============================ */
+ .site-footer {
+ background: var(--primary-dark);
+ color: rgba(255,255,255,0.7);
+ padding: 2.5rem 1.5rem;
+ text-align: center;
+ font-size: 0.85rem;
+ position: relative;
+ overflow: hidden;
+ }
+
+ .site-footer::before {
+ content: '';
+ position: absolute;
+ top: 0; left: 0; right: 0;
+ height: 3px;
+ background: linear-gradient(90deg, transparent, var(--warm-gold), transparent);
+ }
+
+ .site-footer .brand {
+ color: var(--warm-gold);
+ font-weight: 700;
+ font-size: 1rem;
+ margin-bottom: 0.5rem;
+ }
+
+ .site-footer p { margin: 0.3rem 0; }
+
+ .footer-bamboo-sep {
+ display: flex;
+ justify-content: center;
+ gap: 8px;
+ font-size: 1.2rem;
+ opacity: 0.3;
+ margin-bottom: 0.8rem;
+ }
+
+ /* ============================
+ UTILITY
+ ============================ */
+ .hidden { display: none !important; }
+ .fade-in {
+ animation: fadeUp 0.6s ease forwards;
+ }
+
+ @keyframes fadeUp {
+ from { opacity: 0; transform: translateY(20px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+
+ /* ============================
+ LOADING SKELETON
+ ============================ */
+ .img-loading {
+ position: relative;
+ background: linear-gradient(110deg, #ececec 8%, #f5f5f5 18%, #ececec 33%);
+ background-size: 200% 100%;
+ animation: shimmer 1.5s ease-in-out infinite;
+ }
+
+ @keyframes shimmer {
+ 0% { background-position: 200% 0; }
+ 100% { background-position: -200% 0; }
+ }
+
+ /* ============================
+ RESPONSIVE
+ ============================ */
+ @media (max-width: 768px) {
+ .hero { min-height: 60vh; padding: 4rem 1.5rem 6rem; }
+ .card { padding: 1.5rem; }
+ .route-img-wrap { height: 110px; }
+ .dashboard { grid-template-columns: 1fr; }
+ .info-card { width: 220px; }
+ }
+
+ /* ============================
+ SCROLLBAR
+ ============================ */
+ ::-webkit-scrollbar { width: 8px; }
+ ::-webkit-scrollbar-track { background: var(--cream); }
+ ::-webkit-scrollbar-thumb { background: var(--primary-dark); border-radius: 10px; }
+ ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+ </style>
+</head>
+<body>
+
+ <!-- ============================
+ HERO — 真實竹林照片
+ ============================ -->
+ <header class="hero" id="hero">
+ <div class="hero-bg"></div>
+
+ <!-- 飄落竹葉 -->
+ <div class="hero-leaves">
+ <span></span><span></span><span></span>
+ <span></span><span></span><span></span><span></span>
+ </div>
+
+ <div class="hero-content">
+ <div class="hero-badge">
+ 📍 南投 · 鹿谷 · 小半天
+ </div>
+ <h1>踏訪竹林深處<br>丈量每一步的碳足跡</h1>
+ <p>從孟宗竹林到德興瀑布，<br>一趟旅行，也可以是一場溫柔的減碳練習</p>
+ <a class="hero-scroll" onclick="document.querySelector('.container').scrollIntoView({behavior:'smooth'})">
+ 🌱 開始計算你的碳足跡
+ </a>
+ </div>
+
+ <!-- 山巒剪影 -->
+ <svg class="hero-mountains" viewBox="0 0 1440 120" preserveAspectRatio="none">
+ <path d="M0,80 C240,20 360,100 540,60 C720,20 840,80 1020,40 C1200,0 1320,60 1440,30 L1440,120 L0,120 Z" fill="rgba(255,248,240,0.12)"/>
+ <path d="M0,95 C200,50 380,110 560,70 C740,30 920,90 1100,55 C1280,20 1360,70 1440,50 L1440,120 L0,120 Z" fill="rgba(255,248,240,0.18)"/>
+ <path d="M0,105 C180,75 360,115 540,85 C720,55 900,100 1080,75 C1260,50 1380,85 1440,70 L1440,120 L0,120 Z" fill="rgba(255,248,240,0.25)"/>
+ </svg>
+ </header>
+
+ <!-- ============================
+ 景點照片牆
+ ============================ -->
+ <div class="container">
+ <div class="gallery-section card" style="padding:1.8rem;">
+ <div class="section-header" style="margin-bottom:1.2rem;">
+ <div class="step-num" style="background:linear-gradient(135deg, #D4A017, #C69500);">📍</div>
+ <h2>小半天 · 景點印象</h2>
+ </div>
+ <div class="gallery-grid">
+ <div class="gallery-item">
+ <img src="https://files.catbox.moe/9yj5cm.jpg" alt="孟宗竹林" loading="lazy" onerror="this.parentElement.classList.add('img-loading')">
+ <span class="caption">🎋 孟宗竹林古戰場</span>
+ </div>
+ <div class="gallery-item">
+ <img src="https://files.catbox.moe/2f0rnu.jpg" alt="長源圳古道" loading="lazy" onerror="this.parentElement.classList.add('img-loading')">
+ <span class="caption">🏛️ 長源圳古道</span>
+ </div>
+ <div class="gallery-item">
+ <img src="https://files.catbox.moe/zlxain.jpg" alt="小半天山景" loading="lazy" onerror="this.parentElement.classList.add('img-loading')">
+ <span class="caption">🏔️ 小半天山巒</span>
+ </div>
+ <div class="gallery-item">
+ <img src="https://files.catbox.moe/84sts6.jpg" alt="德興瀑布" loading="lazy" onerror="this.parentElement.classList.add('img-loading')">
+ <span class="caption">💧 德興瀑布</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- ---------- INPUT SECTION ---------- -->
+ <div class="card" id="input-card">
+ <div class="card-accent"></div>
+ <div class="section-header">
+ <div class="step-num">1</div>
+ <div>
+ <h2>建立你的旅程檔案</h2>
+ <div class="sub">輸入越精確，獲得的稱號越稀有</div>
+ </div>
+ </div>
+
+ <form id="trip-form">
+
+ <!-- === 路線（附真實景點照） === -->
+ <div style="margin-bottom: 1.5rem;">
+ <div class="field-label">🗺️ 選擇你的小半天路線</div>
+ <div class="route-grid">
+
+ <label class="route-item">
+ <input type="radio" name="route" value="route_a" checked>
+ <div class="route-label">
+ <div class="route-img-wrap">
+ <img src="https://files.catbox.moe/2f0rnu.jpg" alt="長源圳古道" loading="lazy">
+ <div class="route-img-overlay"></div>
+ <div class="route-check">✓</div>
+ <div class="route-img-badge">約 2 小時</div>
+ </div>
+ <div class="route-body">
+ <div class="route-name">🎋 經典竹海輕旅行</div>
+ <div class="route-desc">長源圳生態步道 → 孟宗竹林古戰場 → 遊客中心</div>
+ <div class="route-tag">親子 · 長輩 · 輕鬆</div>
+ </div>
+ </div>
+ </label>
+
+ <label class="route-item">
+ <input type="radio" name="route" value="route_b">
+ <div class="route-label">
+ <div class="route-img-wrap">
+ <img src="https://files.catbox.moe/84sts6.jpg" alt="德興瀑布" loading="lazy">
+ <div class="route-img-overlay"></div>
+ <div class="route-check">✓</div>
+ <div class="route-img-badge">全日遊</div>
+ </div>
+ <div class="route-body">
+ <div class="route-name">🌲 芬多精深度一日遊</div>
+ <div class="route-desc">竹林漫步 → 竹筒飯 → 溪頭／杉林溪森林浴</div>
+ <div class="route-tag">森林 · 健行 · 森呼吸</div>
+ </div>
+ </div>
+ </label>
+
+ <label class="route-item">
+ <input type="radio" name="route" value="route_c">
+ <div class="route-label">
+ <div class="route-img-wrap">
+ <img src="https://files.catbox.moe/e8r64n.jpg" alt="小半天山景" loading="lazy">
+ <div class="route-img-overlay"></div>
+ <div class="route-check">✓</div>
+ <div class="route-img-badge">進階</div>
+ </div>
+ <div class="route-body">
+ <div class="route-name">⛰️ 七連峰 O型縱走</div>
+ <div class="route-desc">穿梭竹林茶園，挑戰七個山頭</div>
+ <div class="route-tag">登山 · 體力 · 秘境</div>
+ </div>
+ </div>
+ </label>
+
+ </div>
+ </div>
+
+ <!-- === 人數 + 出發地 === -->
+ <div class="form-grid" style="margin-bottom: 1.5rem;">
+ <div>
+ <label class="field-label">👥 隊伍人數</label>
+ <input type="number" id="traveler-count" class="field-input" value="2" min="1" max="50">
+ </div>
+ <div>
+ <label class="field-label">🏙️ 出發基地</label>
+ <select id="departure-city" class="field-select">
+ <option value="台北">台北</option>
+ <option value="新北">新北</option>
+ <option value="桃園">桃園</option>
+ <option value="台中">台中</option>
+ <option value="台南">台南</option>
+ <option value="高雄">高雄</option>
+ <option value="南投">南投</option>
+ </select>
+ </div>
+ </div>
+
+ <!-- === 交通 === -->
+ <div style="margin-bottom: 1.5rem;">
+ <div class="field-label">🚙 移動載具選擇（行）</div>
+ <div class="pill-group">
+ <label class="pill-item">
+ <input type="radio" name="transport" value="car_petrol" checked>
+ <span class="pill-btn">
+ 🚗 自用小客車
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 自用小客車</span>
+ <span class="info-label">💡</span> 每人平均碳排最高，車輛重、載人少。多載1人碳排立即減半！<br>
+ <span class="info-label">📊</span> 約 0.115 kg CO₂/km/人<br>
+ <span class="info-label">🌳</span> 台北來回小半天約101 kg CO₂，需種8棵樹吸收1年<br>
+ <span class="info-hl">✨</span> <span class="info-tip">試試共乘或選平日出遊避開塞車</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="transport" value="motorcycle">
+ <span class="pill-btn">
+ 🛵 機車
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 機車</span>
+ <span class="info-label">💡</span> 比汽車省油，但比大眾運輸耗能。電動機車碳排更低！<br>
+ <span class="info-label">📊</span> 約 0.095 kg CO₂/km/人<br>
+ <span class="info-label">🌳</span> 騎100km ≈ 排放9.5kg CO₂<br>
+ <span class="info-hl">✨</span> <span class="info-tip">保持穩定速度更省油</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="transport" value="bus">
+ <span class="pill-btn">
+ 🚌 客運／公車 <span class="pill-rec">推薦</span>
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 客運／公車</span>
+ <span class="info-label">💡</span> 一台客運載40人，平均每人碳排僅小客車的1/4！<br>
+ <span class="info-label">📊</span> 約 0.05 kg CO₂/km/人<br>
+ <span class="info-label">🌳</span> 搭客運100km = 開車25km<br>
+ <span class="info-hl">✨</span> <span class="info-tip">事先買票避免滿班，還能省錢</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="transport" value="high_speed_rail">
+ <span class="pill-btn">
+ 🚄 高鐵 + 接駁
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 高鐵+接駁</span>
+ <span class="info-label">💡</span> 電力驅動比燃油乾淨，台灣電網逐年綠化中。<br>
+ <span class="info-label">📊</span> 約 0.03 kg CO₂/km/人<br>
+ <span class="info-label">🌳</span> 北高來回 ≈ 種2棵樹可抵消<br>
+ <span class="info-hl">✨</span> <span class="info-tip">選接駁巴士比搭計程車更環保</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ </div>
+ </div>
+
+ <!-- === 飲食 === -->
+ <div style="margin-bottom: 1.5rem;">
+ <div class="field-label">🍽️ 旅途飲食習慣（食）</div>
+ <div class="pill-group" style="margin-bottom: 1rem;">
+ <label class="pill-item">
+ <input type="radio" name="dining" value="meat_heavy">
+ <span class="pill-btn">
+ 🥩 肉食主義
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 肉食主義</span>
+ <span class="info-label">💡</span> 畜牧業佔全球15%溫室氣體！生產1kg牛肉 = 開車160km的碳排。<br>
+ <span class="info-label">📊</span> 每餐約 3-5 kg CO₂<br>
+ <span class="info-label">🌳</span> 1週3餐牛肉 = 需種10棵樹<br>
+ <span class="info-hl">✨</span> <span class="info-tip">試試「週一無肉日」，從小改變開始</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="dining" value="balanced" checked>
+ <span class="pill-btn">
+ 🍱 均衡飲食
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 均衡飲食</span>
+ <span class="info-label">💡</span> 肉類與蔬食均衡，碳排比全肉飲食少50%。在地食材更能減少運輸碳排！<br>
+ <span class="info-label">📊</span> 每餐約 1.5-2 kg CO₂<br>
+ <span class="info-label">🌳</span> 選在地蔬菜 = 減少20%碳排<br>
+ <span class="info-hl">✨</span> <span class="info-tip">選「當季」食材最環保也最美味</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="dining" value="local_veg">
+ <span class="pill-btn">
+ 🥗 在地低碳蔬食 <span class="pill-rec">推薦</span>
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 在地低碳蔬食</span>
+ <span class="info-label">💡</span> 植物性飲食碳排僅肉類的1/10！選在地食材更避免長途運輸排放。<br>
+ <span class="info-label">📊</span> 每餐約 0.5-1 kg CO₂<br>
+ <span class="info-label">🌳</span> 1週蔬食 = 減少開車50km<br>
+ <span class="info-hl">✨</span> <span class="info-tip">台灣有機小農市集超讚，試試看！</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ </div>
+
+ <!-- 剩食 slider -->
+ <div class="slider-box">
+ <div class="slider-head">
+ <label>🗑️ 每餐剩食評估</label>
+ <span class="waste-feedback" id="waste-feedback">😋 光盤行動大師 (0%)</span>
+ </div>
+ <div style="position:relative;">
+ <div class="slider-value-bubble" id="slider-bubble" style="position:absolute; bottom:calc(100% + 8px); left:0; transform:translateX(-50%); background:var(--primary-dark); color:#fff; padding:3px 10px; border-radius:8px; font-size:0.8rem; font-weight:700; pointer-events:none; opacity:0; transition:opacity 0.2s;">
+ 0%
+ </div>
+ <input type="range" id="waste-slider" min="0" max="100" step="10" value="0" oninput="updateWasteFeedback(this.value); updateSliderBubble(this)">
+ </div>
+ <div class="slider-labels">
+ <span>0%</span>
+ <span>20%</span>
+ <span>40%</span>
+ <span>60%</span>
+ <span>80%</span>
+ <span>100%</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- === 住宿 === -->
+ <div style="margin-bottom: 1.5rem;">
+ <div class="field-label">🏨 住宿方式規劃（宿）</div>
+ <div class="pill-group">
+ <label class="pill-item">
+ <input type="radio" name="accommodation" value="hotel" checked>
+ <span class="pill-btn">
+ 🏢 一般飯店
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 一般飯店</span>
+ <span class="info-label">💡</span> 24H空調、每日換洗床單⋯大型飯店能源消耗驚人。<br>
+ <span class="info-label">📊</span> 每晚約 12 kg CO₂<br>
+ <span class="info-label">🌳</span> 住1晚 = 開車約100km<br>
+ <span class="info-hl">✨</span> <span class="info-tip">掛「不需清潔」牌子，減少資源浪費</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="accommodation" value="green_hotel">
+ <span class="pill-btn">
+ 🌿 環保旅店
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 環保旅店</span>
+ <span class="info-label">💡</span> 使用綠建築設計、再生能源、減廢措施。通常有環保標章認證！<br>
+ <span class="info-label">📊</span> 每晚約 6.5 kg CO₂<br>
+ <span class="info-label">🌳</span> 比一般飯店減少約45%碳排<br>
+ <span class="info-hl">✨</span> <span class="info-tip">自備盥洗用品更加分</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ <label class="pill-item">
+ <input type="radio" name="accommodation" value="camping">
+ <span class="pill-btn">
+ ⛺ 民宿／露營
+ <span class="info-wrap" onclick="toggleTooltip(this, event)">
+ <span class="info-icon">?</span>
+ <span class="info-card">
+ <span class="info-title">🌿 民宿／露營</span>
+ <span class="info-label">💡</span> 小規模經營，較少使用大型空調設備。露營更接近自然！<br>
+ <span class="info-label">📊</span> 每晚約 2 kg CO₂<br>
+ <span class="info-label">🌳</span> 露營1晚 ≈ 騎機車21km<br>
+ <span class="info-hl">✨</span> <span class="info-tip">使用環保帳篷、攜帶可重複餐具</span>
+ </span>
+ </span>
+ </span>
+ </label>
+ </div>
+ </div>
+
+ <!-- === 進階減碳 === -->
+ <div style="margin-bottom: 1.5rem;">
+ <div class="field-label">✨ 進階減碳小裝備</div>
+ <div class="toggle-grid">
+ <div class="toggle-item" onclick="this.classList.toggle('active')">
+ <input type="checkbox" id="byo-cup" onchange="this.parentElement.classList.toggle('active', this.checked)">
+ <label for="byo-cup">🥤 自備環保杯</label>
+ </div>
+ <div class="toggle-item" onclick="this.classList.toggle('active')">
+ <input type="checkbox" id="byo-toiletries" onchange="this.parentElement.classList.toggle('active', this.checked)">
+ <label for="byo-toiletries">🪥 自備盥洗包</label>
+ </div>
+ <div class="toggle-item" onclick="this.classList.toggle('active')">
+ <input type="checkbox" id="eco-packaging" onchange="this.parentElement.classList.toggle('active', this.checked)">
+ <label for="eco-packaging">🎁 伴手禮簡約包裝</label>
+ </div>
+ </div>
+ </div>
+
+ <button type="button" class="btn-primary" onclick="runChallenge()">
+ 🚀 啟動碳足跡分析 &amp; 領取稱號
+ </button>
+
+ </form>
+ </div>
+
+ <!-- ---------- RESULT SECTION ---------- -->
+ <div id="result-section" class="hidden">
+
+ <div class="badge-reveal fade-in">
+ <span class="badge-icon" id="badge-icon">🌱</span>
+ <div class="badge-title" id="badge-title">獲得稱號：環保實習生</div>
+ <p class="badge-desc" id="badge-desc">你的旅程還有很大的進步空間，加油！</p>
+ </div>
+
+ <div class="card fade-in" style="animation-delay: 0.15s;">
+ <div class="card-accent"></div>
+ <div class="section-header">
+ <div class="step-num" style="background: linear-gradient(135deg, var(--warm-gold), #8D6E63);">2</div>
+ <h2>碳排儀表板</h2>
+ </div>
+
+ <div class="dashboard">
+ <div class="metric">
+ <div class="metric-value" id="total-co2">0.0</div>
+ <div class="metric-label">總碳排 (kg CO₂e)</div>
+ </div>
+ <div class="metric">
+ <div class="metric-value" id="per-person-co2">0.0</div>
+ <div class="metric-label">每人平均</div>
+ </div>
+ <div class="metric highlight">
+ <div class="metric-value green" id="saved-co2">0.0</div>
+ <div class="metric-label">已成功減碳 🎉</div>
+ </div>
+ </div>
+
+ <div class="tree-box">
+ <div class="tree-sub">🌳 環境影響力等效</div>
+ <div class="tree-count"><span id="tree-count">0</span> <span style="font-size:1.2rem; color:var(--text-light); font-weight:400;">棵樹吸收一年</span></div>
+ <div class="tree-grid" id="tree-grid"></div>
+ </div>
+
+ <div class="chart-grid">
+ <div class="chart-box">
+ <h3>碳足跡組成</h3>
+ <canvas id="breakdownChart"></canvas>
+ </div>
+ <div class="chart-box">
+ <h3>與一般旅客比較</h3>
+ <canvas id="comparisonChart"></canvas>
+ </div>
+ </div>
+ </div>
+
+ <div class="card fade-in" style="animation-delay: 0.3s; border: 2px solid var(--terracotta);">
+ <div class="section-header">
+ <div class="step-num" style="background: linear-gradient(135deg, #C69500, var(--warm-gold));">3</div>
+ <div>
+ <h2>想拯救更多樹木？</h2>
+ <div class="sub">點擊下方的減碳承諾，看看能再減少多少碳排！</div>
+ </div>
+ </div>
+
+ <div class="pledge-list" id="pledge-container"></div>
+
+ <div class="extra-savings">
+ 潛在減量：<span id="extra-savings">0.0</span> kg CO₂e
+ </div>
+ </div>
+
+ <button class="btn-primary" onclick="window.location.reload()" style="background: linear-gradient(135deg, #5D4037, #4E342E); box-shadow: 0 8px 24px rgba(62,39,35,0.3);">
+ 🔄 重新規劃
+ </button>
+
+ </div>
+
+ </div>
+
+ <!-- ============================
+ FOOTER
+ ============================ -->
+ <footer class="site-footer">
+ <div class="footer-bamboo-sep">
+ <span>🎋</span><span>🌿</span><span>🎋</span><span>🌿</span><span>🎋</span>
+ </div>
+ <div class="brand">國立臺中科技大學 · 智慧產業學院</div>
+ <p>地址：臺中市北區三民路三段129號 中正大樓一樓3104A</p>
+ <p>Copyright © 2022 NTCUST College of Intelligence ｜ Tel：886-4-2219-5600 ｜ Fax：886-4-2219-5609</p>
+ </footer>
+
+ <!-- ============================
+ JAVASCRIPT
+ ============================ -->
+ <script>
+// ========== 排放係數 ==========
+const EMISSION_FACTORS = {
+ transport: {
+ car_petrol: 0.115, motorcycle: 0.0951,
+ high_speed_rail: 0.032, bus: 0.04
+ },
+ dining: {
+ meat_heavy: 6.5,
+ balanced: 3.8,
+ local_veg: 1.2
+ },
+ food_waste_max: 1.15,
+ accommodation: {
+ hotel: 12.0,
+ green_hotel: 6.5,
+ camping: 2.0
+ },
+ lifestyle: {
+ disposable_cup: 0.11,
+ hotel_amenities: 0.3,
+ souvenir_pkg: 0.05
+ }
+ };
+
+const CITY_DISTANCES = {
+ '台北': 440, '新北': 420, '桃園': 400, '台中': 160,
+ '台南': 560, '高雄': 700, '南投': 0
+ };
+
+// 路線在地接駁里程
+const ROUTE_LOCAL_KM = {
+ route_a: 20,  // 經典竹海輕旅行
+ route_b: 40,  // 深度一日遊
+ route_c: 60   // 七連峰縱走
+};
+
+// 一日遊餐數
+const MEALS_PER_TRIP = 2;
+
+ // ========== State ==========
+ let currentTotal = 0;
+ let chartInstances = {};
+
+ // ========== Hero load animation ==========
+ window.addEventListener('load', function() {
+ document.getElementById('hero').classList.add('loaded');
+ });
+
+ // ========== Tooltip ==========
+ function toggleTooltip(element, event) {
+ event.preventDefault();
+ event.stopPropagation();
+ const isActive = element.classList.contains('active');
+ document.querySelectorAll('.info-wrap').forEach(el => el.classList.remove('active'));
+ if (!isActive) {
+ element.classList.add('active');
+ // Position the tooltip near the mouse
+ const card = element.querySelector('.info-card');
+ if (card) {
+ const rect = element.getBoundingClientRect();
+ const cardW = card.offsetWidth || 300;
+ const cardH = card.offsetHeight || 200;
+ // Center the tooltip over the trigger element
+ let x = rect.left + (rect.width / 2) - (cardW / 2);
+ // Clamp to viewport edges
+ x = Math.max(8, Math.min(x, window.innerWidth - cardW - 8));
+ // Position above trigger by default
+ let y = rect.top - cardH - 12;
+ // If not enough space above, show below
+ if (y < 8) {
+ y = rect.bottom + 12;
+ }
+ card.style.left = x + 'px';
+ card.style.top = y + 'px';
+ // Move the arrow to point at the trigger center
+ const arrow = card.querySelector('.info-card-arrow') || card;
+ // The ::after arrow is at 50% of card width by default
+ // We need to offset it so it points at the trigger
+ // Calculate how far the trigger center is from the card left edge
+ const triggerCenter = rect.left + rect.width / 2;
+ const arrowOffset = triggerCenter - x;
+ // Set a CSS custom property for the arrow position
+ card.style.setProperty('--arrow-left', arrowOffset + 'px');
+ }
+ }
+ }
+
+ document.addEventListener('click', function(event) {
+ if (!event.target.closest('.info-wrap')) {
+ document.querySelectorAll('.info-wrap').forEach(el => el.classList.remove('active'));
+ }
+ });
+ // Hide tooltips on scroll
+ document.addEventListener('scroll', function() {
+ document.querySelectorAll('.info-wrap').forEach(el => el.classList.remove('active'));
+ }, { passive: true });
+
+ // ========== Slider ==========
+ function updateWasteFeedback(val) {
+ const el = document.getElementById('waste-feedback');
+ const p = parseInt(val);
+ const label = p + '%';
+ if (p === 0) { el.innerHTML = "😋 光盤行動大師 (0%)"; el.style.color = "#33691E"; }
+ else if (p <= 10) { el.innerHTML = "🙂 幾乎吃光 (" + label + ")"; el.style.color = "#689F38"; }
+ else if (p <= 30) { el.innerHTML = "😐 有點浪費喔 (" + label + ")"; el.style.color = "#F57F17"; }
+ else if (p <= 50) { el.innerHTML = "😟 剩一半了 (" + label + ")"; el.style.color = "#E65100"; }
+ else if (p <= 80) { el.innerHTML = "😱 太多了吧 (" + label + ")"; el.style.color = "#B71C1C"; }
+ else { el.innerHTML = "😭 暴殄天物啊 (" + label + ")"; el.style.color = "#B71C1C"; }
+ }
+ function updateSliderBubble(el) {
+ const bubble = document.getElementById('slider-bubble');
+ if (!bubble) return;
+ const val = parseInt(el.value);
+ const min = parseInt(el.min) || 0;
+ const max = parseInt(el.max) || 100;
+ const pct = (val - min) / (max - min) * 100;
+ bubble.textContent = val + '%';
+ bubble.style.left = pct + '%';
+ bubble.style.opacity = '1';
+ }
+
+ // ========== Main Calculation ==========
+ function runChallenge() {
+ const travelers = parseInt(document.getElementById('traveler-count').value);
+ const city = document.getElementById('departure-city').value;
+ const transportKey = document.querySelector('input[name="transport"]:checked').value;
+ const diningKey = document.querySelector('input[name="dining"]:checked').value;
+ const wastePercent = parseInt(document.getElementById('waste-slider').value);
+ const accomKey = document.querySelector('input[name="accommodation"]:checked').value;
+ const byoCup = document.getElementById('byo-cup').checked;
+ const byoToiletries = document.getElementById('byo-toiletries').checked;
+ const ecoPkg = document.getElementById('eco-packaging').checked;
+ const routeKey = document.querySelector('input[name="route"]:checked').value;
+
+ // Transport (修正：加入共乘載具容量運算)
+ const dist = CITY_DISTANCES[city];
+ const routeKm = ROUTE_LOCAL_KM[routeKey] || 30;
+ let transEmit = 0;
+ let routeEmit = 0;
+
+ if (transportKey === 'car_petrol') {
+     const carsNeeded = Math.ceil(travelers / 4);
+     const carFactor = 0.46; // 0.115 * 4
+     transEmit = dist * carFactor * carsNeeded;
+     routeEmit = routeKm * carFactor * carsNeeded;
+ } else if (transportKey === 'motorcycle') {
+     const motosNeeded = Math.ceil(travelers / 2);
+     const motoFactor = 0.1902; // 0.0951 * 2
+     transEmit = dist * motoFactor * motosNeeded;
+     routeEmit = routeKm * motoFactor * motosNeeded;
+ } else {
+     transEmit = dist * EMISSION_FACTORS.transport[transportKey] * travelers;
+     routeEmit = routeKm * EMISSION_FACTORS.transport[transportKey] * travelers;
+ }
+
+ // Food (一日遊以2餐計)
+ let foodEmit = EMISSION_FACTORS.dining[diningKey] * travelers * MEALS_PER_TRIP;
+ const wasteEmission = (wastePercent / 100) * EMISSION_FACTORS.food_waste_max * travelers * MEALS_PER_TRIP;
+ foodEmit += wasteEmission;
+
+ // Accommodation
+ const rooms = Math.ceil(travelers / 2);
+ const accomEmit = EMISSION_FACTORS.accommodation[accomKey] * rooms;
+
+ // Lifestyle emissions (修正：移除伴手禮加成異常)
+ let currentSaved = 0;
+ if (byoCup) currentSaved += (EMISSION_FACTORS.lifestyle.disposable_cup * travelers);
+ if (byoToiletries) currentSaved += (EMISSION_FACTORS.lifestyle.hotel_amenities * travelers);
+ if (ecoPkg) currentSaved += (EMISSION_FACTORS.lifestyle.souvenir_pkg * travelers);
+
+ let lifestyleEmit = 0;
+ if (!byoCup) lifestyleEmit += (EMISSION_FACTORS.lifestyle.disposable_cup * travelers);
+ if (!byoToiletries) lifestyleEmit += (EMISSION_FACTORS.lifestyle.hotel_amenities * travelers);
+ if (!ecoPkg) lifestyleEmit += (EMISSION_FACTORS.lifestyle.souvenir_pkg * travelers);
+
+ const total = transEmit + routeEmit + foodEmit + accomEmit + lifestyleEmit;
+ currentTotal = total;
+
+ // UI
+ document.getElementById('input-card').style.display = 'none';
+ document.getElementById('result-section').classList.remove('hidden');
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+
+ animateValue("total-co2", 0, total, 1000);
+ animateValue("per-person-co2", 0, total/travelers, 1000);
+ animateValue("saved-co2", 0, currentSaved, 1000);
+
+ const treeCount = total / 12;
+ document.getElementById('tree-count').innerText = treeCount.toFixed(1);
+ renderTrees(treeCount);
+
+ assignBadge(total / travelers);
+ generatePledges(transportKey, diningKey, wastePercent, byoCup, byoToiletries, travelers, dist, routeKm);
+ renderCharts(transEmit + routeEmit, foodEmit, accomEmit, lifestyleEmit, total);
+
+ if (wastePercent === 0) launchConfetti();
+ }
+
+ // ========== Badge ==========
+ function assignBadge(perPerson) {
+ const icon = document.getElementById('badge-icon');
+ const title = document.getElementById('badge-title');
+ const desc = document.getElementById('badge-desc');
+ const container = document.querySelector('.badge-reveal');
+
+ if (perPerson < 22) {
+ icon.innerText = "👑";
+ title.innerText = "榮譽稱號：淨零碳排守護者";
+ desc.innerText = "太神了！你的碳足跡極低，是地球的超級英雄！";
+ container.style.background = "linear-gradient(135deg, #DCEDC8, #F1F8E9)";
+ title.style.color = "#33691E";
+ launchConfetti();
+ } else if (perPerson < 50) {
+ icon.innerText = "🌿";
+ title.innerText = "榮譽稱號：永續綠色旅人";
+ desc.innerText = "表現很棒！你已經掌握了食衣住行低碳的精髓。";
+ container.style.background = "linear-gradient(135deg, #FFF9C4, #FFFDE7)";
+ title.style.color = "#F57F17";
+ } else {
+ icon.innerText = "🌱";
+ title.innerText = "榮譽稱號：環保實習生";
+ desc.innerText = "還有進步空間喔！試著調整飲食、減少剩食。";
+ }
+ }
+
+ // ========== Pledges ==========
+ function generatePledges(transport, dining, wastePercent, byoCup, byoToiletries, travelers, dist, routeKm) {
+ const container = document.getElementById('pledge-container');
+ container.innerHTML = "";
+ let pledges = [];
+
+ // 修正：依真實里程動態計算交通減碳量
+ if (transport === 'car_petrol') {
+     const carsNeeded = Math.ceil(travelers / 4);
+     const currentEmission = carsNeeded * 0.46 * (dist + routeKm);
+     const busEmission = travelers * EMISSION_FACTORS.transport.bus * (dist + routeKm);
+     const saved = currentEmission - busEmission;
+     if (saved > 0) {
+         pledges.push({ text: "下次挑戰搭乘客運／公車", save: saved, id: "pledge-bus" });
+     }
+ }
+ // 修正：補上餐數常數
+ if (dining === 'meat_heavy') {
+     pledges.push({ text: "嘗試一餐在地蔬食料理", save: (EMISSION_FACTORS.dining.meat_heavy - EMISSION_FACTORS.dining.local_veg) * travelers * MEALS_PER_TRIP, id: "pledge-food" });
+ }
+ if (wastePercent > 10) {
+     pledges.push({ text: "承諾下次點餐適量，挑戰光盤", save: (wastePercent / 100) * EMISSION_FACTORS.food_waste_max * travelers * MEALS_PER_TRIP, id: "pledge-waste" });
+ }
+ if (!byoCup) {
+     pledges.push({ text: "隨身攜帶環保杯，拒絕一次性", save: EMISSION_FACTORS.lifestyle.disposable_cup * travelers, id: "pledge-cup" });
+ }
+ if (!byoToiletries) {
+     pledges.push({ text: "自備盥洗用品，支持環保旅店", save: EMISSION_FACTORS.lifestyle.hotel_amenities * travelers, id: "pledge-toiletries" });
+ }
+
+ pledges.forEach(p => {
+ const item = document.createElement('div');
+ item.className = 'pledge-item';
+ item.dataset.save = p.save;
+ item.setAttribute('onclick', 'togglePledge(this)');
+ item.innerHTML = `
+ <div class="pledge-check">✓</div>
+ <span class="pledge-text">${p.text}</span>
+ <span class="pledge-impact">-${p.save.toFixed(1)} kg</span>
+ `;
+ container.appendChild(item);
+ });
+
+ updateExtraSavings();
+ }
+
+ function togglePledge(el) {
+ el.classList.toggle('active');
+ updateExtraSavings();
+ }
+
+ function updateExtraSavings() {
+ let total = 0;
+ document.querySelectorAll('.pledge-item.active').forEach(el => {
+ total += parseFloat(el.dataset.save);
+ });
+ document.getElementById('extra-savings').innerText = total.toFixed(1);
+ if (total > 0) {
+ document.getElementById('extra-savings').style.color = '#C62828';
+ } else {
+ document.getElementById('extra-savings').style.color = 'var(--primary)';
+ }
+ }
+
+ // ========== Helper ==========
+ function animateValue(id, start, end, duration) {
+ const el = document.getElementById(id);
+ let startTime = null;
+
+ function step(ts) {
+ if (!startTime) startTime = ts;
+ const progress = Math.min((ts - startTime) / duration, 1);
+ const current = start + (end - start) * easeOutCubic(progress);
+ el.innerText = current.toFixed(1);
+ if (progress < 1) requestAnimationFrame(step);
+ }
+
+ requestAnimationFrame(step);
+ }
+
+ function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+ function renderTrees(count) {
+ const grid = document.getElementById('tree-grid');
+ grid.innerHTML = '';
+ const treeEmoji = '🌳';
+ const fullTrees = Math.floor(count);
+ for (let i = 0; i < Math.min(fullTrees, 60); i++) {
+ const span = document.createElement('span');
+ span.textContent = treeEmoji;
+ span.style.opacity = Math.random() * 0.4 + 0.6 + '';
+ grid.appendChild(span);
+ }
+ }
+
+ function renderCharts(transport, food, accom, lifestyle, total) {
+ if (chartInstances.breakdown) chartInstances.breakdown.destroy();
+ if (chartInstances.comparison) chartInstances.comparison.destroy();
+
+ const ctx1 = document.getElementById('breakdownChart').getContext('2d');
+ chartInstances.breakdown = new Chart(ctx1, {
+ type: 'doughnut',
+ data: {
+ labels: ['🚗 交通', '🍽️ 飲食', '🏨 住宿', '🛍️ 其他'],
+ datasets: [{
+ data: [transport, food, accom, lifestyle],
+ backgroundColor: ['#3A7D44', '#D4A017', '#8B7355', '#B8C7D9'],
+ borderWidth: 0,
+ hoverOffset: 8
+ }]
+ },
+ options: {
+ responsive: true,
+ plugins: {
+ legend: { position: 'bottom', labels: { font: { family: 'Noto Sans TC' }, padding: 12 } }
+ },
+ cutout: '60%'
+ }
+ });
+
+ const ctx2 = document.getElementById('comparisonChart').getContext('2d');
+ const yourPerPerson = total / parseInt(document.getElementById('traveler-count').value) || 1;
+ const avgTaiwan = 55;
+
+ chartInstances.comparison = new Chart(ctx2, {
+ type: 'bar',
+ data: {
+ labels: ['你的旅程', '台灣平均旅客'],
+ datasets: [{
+ data: [yourPerPerson, avgTaiwan],
+ backgroundColor: ['var(--primary)', 'var(--earth-light)'],
+ borderRadius: 8,
+ barThickness: 60
+ }]
+ },
+ options: {
+ responsive: true,
+ plugins: {
+ legend: { display: false }
+ },
+ scales: {
+ y: {
+ beginAtZero: true,
+ grid: { color: 'rgba(0,0,0,0.05)' },
+ ticks: { font: { family: 'Noto Sans TC' } }
+ },
+ x: {
+ grid: { display: false },
+ ticks: { font: { family: 'Noto Sans TC', size: 12 } }
+ }
+ }
+ }
+ });
+ }
+
+ // ========== Confetti ==========
+ function launchConfetti() {
+ const duration = 2000;
+ const end = Date.now() + duration;
+
+ (function frame() {
+ confetti({
+ particleCount: 3,
+ angle: 60,
+ spread: 55,
+ origin: { x: 0, y: 0.6 },
+ colors: ['#8D6E63', '#D4A017', '#BF6F5A', '#B8C7D9']
+ });
+ confetti({
+ particleCount: 3,
+ angle: 120,
+ spread: 55,
+ origin: { x: 1, y: 0.6 },
+ colors: ['#8D6E63', '#D4A017', '#BF6F5A', '#B8C7D9']
+ });
+ if (Date.now() < end) {
+ requestAnimationFrame(frame);
+ }
+ })();
+ }
+ </script>
+</body>
+</html>
